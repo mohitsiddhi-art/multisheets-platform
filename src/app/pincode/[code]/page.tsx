@@ -210,7 +210,7 @@ export default async function PincodeDetailPage({ params, searchParams }: PagePr
             Full {data.stateLabel} dataset available as CSV.
           </p>
           <a
-            href={`/api/download/pincodes`}
+            href="/downloads/multisheets-all-india-pincodes.csv"
             className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-6 py-2.5 text-xs font-black text-white shadow-lg transition hover:bg-amber-700"
             download
           >

@@ -273,10 +273,25 @@ export async function getIfscByCode(
   };
 }
 
+export interface SearchResult {
+  code: string;
+  type: 'pincode' | 'ifsc';
+  score: number;
+  title: string;
+  subtitle: string;
+  url: string;
+  office_name?: string;
+  district?: string;
+  state?: string;
+  bank_name?: string;
+  branch?: string;
+  city?: string;
+}
+
 export async function searchDirectories(
   query: string,
   limit: number = 5
-) {
+): Promise<SearchResult[]> {
   await loadData();
   const q = query.toLowerCase();
 
@@ -287,38 +302,49 @@ export async function searchDirectories(
     return 0;
   };
 
-  const pResults = pincodes!.map((r) => {
-    const code = getPincode(r) || "";
-    const name = r.office_name || "";
-    return {
-      ...r,
+  const results: SearchResult[] = [];
+
+  // Only build result objects for rows that actually match, and expose an
+  // explicit field whitelist instead of spreading the whole source record.
+  for (const r of pincodes!) {
+    const code = getPincode(r) || '';
+    const name = r.office_name || '';
+    const score = getScore(code, name);
+    if (score === 0) continue;
+    results.push({
       code,
-      type: "pincode" as const,
-      score: getScore(code, name),
+      type: 'pincode',
+      score,
       title: `${code} — ${name}`,
       subtitle: `${r.district}, ${r.state}`,
       url: `/pincode/${code}`,
-    };
-  }).filter((r) => r.score > 0);
+      office_name: name,
+      district: r.district || '',
+      state: r.state || '',
+    });
+  }
 
-  const iResults = ifscs!.map((r) => {
-    const code = getIfsc(r) || "";
-    const bank = getBank(r) || "";
-    const branch = getBranch(r) || "";
-    return {
-      ...r,
+  for (const r of ifscs!) {
+    const code = getIfsc(r) || '';
+    const bank = getBank(r) || '';
+    const branch = getBranch(r) || '';
+    const score = getScore(code, `${bank} ${branch}`);
+    if (score === 0) continue;
+    results.push({
       code,
-      type: "ifsc" as const,
-      score: getScore(code, `${bank} ${branch}`),
+      type: 'ifsc',
+      score,
       title: `${code} — ${bank}`,
-      subtitle: `${branch}, ${r.city || ""}`,
+      subtitle: `${branch}, ${r.city || ''}`,
       url: `/ifsc/${code}`,
-    };
-  }).filter((r) => r.score > 0);
+      bank_name: bank,
+      branch,
+      city: r.city || '',
+      state: r.state || '',
+    });
+  }
 
-  return [...pResults, ...iResults]
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
+  return results.sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
 export async function getAllPincodes(page: number = 1, limit: number = 20) {

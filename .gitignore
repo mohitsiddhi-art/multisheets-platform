@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# generated bulk CSV downloads (built by scripts/generate-downloads.mjs)
+/public/downloads/*.csv
+
 # production
 /build
 

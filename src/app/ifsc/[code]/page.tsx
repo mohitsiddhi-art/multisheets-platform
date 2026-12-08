@@ -207,7 +207,7 @@ export default async function IfscDetailPage({ params, searchParams }: PageProps
             Full {data.bankLabel} CSV export available at the Downloads center.
           </p>
           <a
-            href={`/api/download/ifsc`}
+            href="/downloads/multisheets-all-india-bank-ifsc.csv"
             className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-6 py-2.5 text-xs font-black text-white shadow-lg transition hover:bg-sky-700"
             download
           >

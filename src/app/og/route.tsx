@@ -3,13 +3,36 @@ import { NextRequest } from 'next/server';
 
 export const runtime = 'edge';
 
+const MAX_LENGTHS = { title: 80, subtitle: 140, category: 32, badge: 24 } as const;
+
+/**
+ * Clamp length and strip control characters so an attacker cannot drive
+ * expensive rendering or mint arbitrary long text into a branded share image.
+ */
+function sanitizeParam(input: string | null, fallback: string, maxLength: number): string {
+  const cleaned = (input ?? '')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return (cleaned.length > 0 ? cleaned : fallback).slice(0, maxLength);
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const title = searchParams.get('title') || 'MultiSheets Compliance & Utility Portal';
-    const subtitle = searchParams.get('subtitle') || 'Official RBI, India Post, and GST Statutory Verification Hub';
-    const category = searchParams.get('category') || 'Enterprise Tool';
-    const badge = searchParams.get('badge') || '2026 Verified';
+    const title = sanitizeParam(
+      searchParams.get('title'),
+      'MultiSheets Compliance & Utility Portal',
+      MAX_LENGTHS.title
+    );
+    const subtitle = sanitizeParam(
+      searchParams.get('subtitle'),
+      'Official RBI, India Post, and GST Statutory Verification Hub',
+      MAX_LENGTHS.subtitle
+    );
+    const category = sanitizeParam(searchParams.get('category'), 'Enterprise Tool', MAX_LENGTHS.category);
+    const badge = sanitizeParam(searchParams.get('badge'), '2026 Verified', MAX_LENGTHS.badge);
 
     return new ImageResponse(
       (

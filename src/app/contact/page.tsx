@@ -4,14 +4,38 @@ import { useState } from "react";
 import Link from "next/link";
 import { Mail, Send, CheckCircle2, ShieldCheck, HelpCircle } from "lucide-react";
 
+const SUPPORT_EMAIL = "support@multisheets.com";
+
+const TOPIC_LABELS: Record<string, string> = {
+  "data-correction": "Directory Data Correction (Pincode / IFSC)",
+  "missing-branch": "Add a Missing Bank Branch / Pincode",
+  "pps-tool": "Cheque & PPS Tool Feedback",
+  business: "Partnership / API Inquiry",
+  general: "General Support & Feedback",
+};
+
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [mailtoHref, setMailtoHref] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     topic: "data-correction",
     message: "",
   });
+
+  function buildMailto(data: { name: string; email: string; topic: string; message: string }) {
+    const topicLabel = TOPIC_LABELS[data.topic] ?? data.topic;
+    const subject = `[MultiSheets] ${topicLabel}`;
+    const body = [
+      `Name: ${data.name}`,
+      `Reply-to: ${data.email}`,
+      `Topic: ${topicLabel}`,
+      "",
+      data.message,
+    ].join("\n");
+    return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -22,8 +46,13 @@ export default function ContactPage() {
       message: formData.message.trim(),
     };
     if (!trimmedData.name || !trimmedData.email || !trimmedData.message) return;
+    const href = buildMailto(trimmedData);
     setFormData(trimmedData);
+    setMailtoHref(href);
     setSubmitted(true);
+    // Hand the pre-filled draft to the user's own mail client — no silent
+    // client-only "sent" state, so the message is never lost.
+    window.location.href = href;
   }
 
   return (
@@ -108,13 +137,23 @@ export default function ContactPage() {
                   <CheckCircle2 className="size-8" />
                 </div>
                 <h3 className="mt-6 text-2xl font-black text-slate-900">
-                  Message Sent Successfully
+                  Email Draft Ready to Send
                 </h3>
                 <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-600">
-                  Thank you, <strong>{formData.name}</strong>. Our directory verification team has
-                  received your inquiry and will review it promptly.
+                  Thanks, <strong>{formData.name}</strong>. We&apos;ve opened a pre-filled email draft
+                  in your mail app addressed to <strong>{SUPPORT_EMAIL}</strong>. Please hit send there
+                  — your inquiry goes out from your own inbox, so nothing gets lost.
                 </p>
-                <div className="mt-8 flex justify-center gap-4">
+                <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-slate-500">
+                  Mail app didn&apos;t open? Use the button below, or write to {SUPPORT_EMAIL} directly.
+                </p>
+                <div className="mt-8 flex flex-wrap justify-center gap-4">
+                  <a
+                    href={mailtoHref}
+                    className="rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-700"
+                  >
+                    Open Email Draft
+                  </a>
                   <button
                     onClick={() => {
                       setSubmitted(false);
@@ -122,7 +161,7 @@ export default function ContactPage() {
                     }}
                     className="rounded-xl border border-slate-300 px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
                   >
-                    Send Another Message
+                    Edit / Send Another Message
                   </button>
                   <Link
                     href="/"
