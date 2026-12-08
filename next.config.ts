@@ -5,6 +5,19 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: '/downloads/:file*.csv',
+        headers: [
+          {
+            key: 'Content-Type',
+            value: 'text/csv; charset=utf-8',
+          },
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=3600, s-maxage=86400',
+          },
+        ],
+      },
+      {
         source: '/(.*)',
         headers: [
           {

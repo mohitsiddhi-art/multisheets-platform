@@ -6,5 +6,10 @@ import { NextRequest, NextResponse } from "next/server";
 const STATIC_CSV = "/downloads/multisheets-all-india-pincodes.csv";
 
 export async function GET(req: NextRequest) {
-  return NextResponse.redirect(new URL(STATIC_CSV, req.url), 308);
+  // Build the absolute Location from the public host headers — req.url points
+  // at the internal bind address (e.g. 0.0.0.0:3000) behind Hostinger's proxy.
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  const proto = req.headers.get("x-forwarded-proto") ?? "https";
+  const base = host ? `${proto}://${host}` : req.nextUrl.origin;
+  return NextResponse.redirect(new URL(STATIC_CSV, base), 308);
 }

@@ -23,9 +23,23 @@ const GROUP_LIMITS: { match: (pathname: string) => boolean; name: string; limit:
 const hits = new Map<string, number[]>();
 
 function getClientIp(req: NextRequest): string {
+  // Hostinger CDN docs: Node.js apps must read X-Real-IP, or only the LAST
+  // entry of X-Forwarded-For (Hostinger appends the address that connected to
+  // it). Earlier XFF entries are client-supplied and spoofable, so never key
+  // the limiter on the leftmost value.
+  const realIp = req.headers.get('x-real-ip');
+  if (realIp && realIp.trim()) return realIp.trim();
+
   const xff = req.headers.get('x-forwarded-for');
-  if (xff) return xff.split(',')[0].trim();
-  return req.headers.get('x-real-ip') || 'unknown';
+  if (xff) {
+    const chain = xff
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (chain.length > 0) return chain[chain.length - 1];
+  }
+
+  return 'unknown';
 }
 
 function check(key: string, limit: number): { limited: boolean; retryAfter: number } {
