@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const API_KEY = 'a1b2c3d4e5f678901234567890abcdef';
+const API_KEY = process.env.INDEXNOW_KEY || 'a1b2c3d4e5f678901234567890abcdef';
 const HOST = 'multisheets.com';
 const KEY_LOCATION = `https://${HOST}/${API_KEY}.txt`;
 const INDEXNOW_API = 'https://api.indexnow.org/indexnow';
@@ -25,7 +25,22 @@ const URL_LIST = [
   `https://${HOST}/downloads`
 ];
 
+// Server-side secret gate: only an authorised caller may trigger a submission.
+// Configure INDEXNOW_SECRET in the environment and call with
+//   Authorization: Bearer <INDEXNOW_SECRET>
+// Fails closed (401) when the secret is not configured.
+function isAuthorised(req: NextRequest): boolean {
+  const secret = process.env.INDEXNOW_SECRET;
+  if (!secret) return false;
+  const auth = req.headers.get('authorization');
+  return auth === `Bearer ${secret}`;
+}
+
 export async function POST(req: NextRequest) {
+  if (!isAuthorised(req)) {
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const response = await fetch(INDEXNOW_API, {
       method: 'POST',
@@ -48,8 +63,4 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
   }
-}
-
-export async function GET(req: NextRequest) {
-  return POST(req);
 }

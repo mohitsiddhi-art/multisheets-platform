@@ -373,7 +373,7 @@ Date: ${new Date().toLocaleDateString("en-IN")}`;
               <a
                 href="https://cybercrime.gov.in"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-xs font-bold text-white shadow-lg transition hover:bg-red-700"
               >
                 File on cybercrime.gov.in <ExternalLink className="size-3.5" />
@@ -467,7 +467,7 @@ Date: ${new Date().toLocaleDateString("en-IN")}`;
                   <a
                     href={bank.fraudReportPortal}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="text-xs font-bold text-slate-600 hover:text-red-600 flex items-center gap-1"
                   >
                     Official Portal <ExternalLink className="size-3" />

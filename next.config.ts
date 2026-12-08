@@ -1,11 +1,32 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async headers() {
     return [
       {
         source: '/(.*)',
         headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: [
+              "default-src 'self'",
+              "base-uri 'self'",
+              "object-src 'none'",
+              "frame-src 'none'",
+              "frame-ancestors 'none'",
+              "form-action 'self'",
+              // Next.js runtime injects inline bootstrap scripts; JSON-LD blocks are also
+              // inlined in the App Router, so 'unsafe-inline' is required here.
+              "script-src 'self' 'unsafe-inline'",
+              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+              "font-src 'self' https://fonts.gstatic.com data:",
+              "img-src 'self' data: blob: https:",
+              "connect-src 'self'",
+              "manifest-src 'self'",
+              "upgrade-insecure-requests",
+            ].join('; '),
+          },
           {
             key: 'X-Frame-Options',
             value: 'DENY',
